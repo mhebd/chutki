@@ -3,6 +3,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import numpy as np  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -23,7 +25,7 @@ def main():
                     snap, clap = classifier.scores(event.samples)
                     label = classifier.classify(event.samples, SENSITIVITY) or "-"
                     count[label] += 1
-                    print(f"{event.t:7.1f}s  snap {snap:.2f}  clap {clap:.2f}  -> {label}",
+                    print(f"{event.t:7.1f}s  loudness {np.abs(event.samples).max():.2f}  snap {snap:.2f}  clap {clap:.2f}  -> {label}",
                           flush=True)
     except KeyboardInterrupt:
         pass
