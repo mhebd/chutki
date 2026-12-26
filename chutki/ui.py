@@ -5,7 +5,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from . import apps, config  # noqa: E402
+from . import apps, autostart, config  # noqa: E402
 from .classifier import Classifier  # noqa: E402
 from .engine import Engine  # noqa: E402
 
@@ -89,6 +89,9 @@ class ChutkiApp(Adw.Application):
         general.add(listening)
         self.heard_row = Adw.ActionRow(title="Last heard", subtitle=self.status)
         general.add(self.heard_row)
+        login = Adw.SwitchRow(title="Start at login", active=self.cfg.start_at_login)
+        login.connect("notify::active", self.on_login)
+        general.add(login)
         page.add(general)
 
         sounds = Adw.PreferencesGroup(title="Open an app with a sound")
@@ -118,6 +121,10 @@ class ChutkiApp(Adw.Application):
         more.add(quit_button)
         page.add(more)
         return window
+
+    def on_login(self, row, _):
+        autostart.set_enabled(row.get_active())
+        self.change(lambda: setattr(self.cfg, "start_at_login", row.get_active()))
 
     def on_choice(self, row, _, trigger, choices):
         i = row.get_selected()
