@@ -8,11 +8,12 @@ from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 from . import apps, autostart, config  # noqa: E402
 from .classifier import Classifier  # noqa: E402
 from .engine import Engine  # noqa: E402
+from .training_window import TrainingWindow  # noqa: E402
 
 APP_ID = "io.github.chutki"
 ROWS = (("snap", "One snap"), ("double_snap", "Two snaps"), ("clap", "One clap"),
         ("double_clap", "Two claps"), ("triple_clap", "Three claps"))
-NOT_TRAINED = "Training missing or damaged: run scripts/train.py, then restart Chutki"
+NOT_TRAINED = "Not trained yet: press Train"
 
 
 def selected_index(choices, app_id):
@@ -32,29 +33,55 @@ class ChutkiApp(Adw.Application):
         self.cfg = config.load()
         self.window = None
         self.engine = None
+        self.training = None
         self.status = "starting"
 
     def do_startup(self):
         Adw.Application.do_startup(self)
         self.hold()     # keep listening when the window is closed
+        if self.cfg.start_at_login:     # point the entry at this installation
+            autostart.set_enabled(True)
+        self.start_engine()
+
+    def start_engine(self):
         try:
             classifier = Classifier()
         except (OSError, ValueError):
-            self.status = NOT_TRAINED
+            self.show_status(NOT_TRAINED)
             return
         self.engine = Engine(classifier, lambda: self.cfg,
                              on_heard=lambda t: GLib.idle_add(self.show_heard, t),
                              on_status=lambda s: GLib.idle_add(self.show_status, s))
         self.engine.start()
 
+    def stop_engine(self):
+        if self.engine:
+            self.engine.stop()
+            self.engine = None
+
+    def open_training(self):
+        if not self.training:
+            self.stop_engine()      # training needs the microphone to itself
+            self.show_status("paused for training")
+            self.training = TrainingWindow(self.training_closed, application=self,
+                                           transient_for=self.window)
+        self.training.present()
+
+    def training_closed(self):
+        self.training = None
+        self.start_engine()
+
     def do_command_line(self, command_line):
         if not command_line.get_options_dict().contains("background"):
             self.show_window()
+            if not self.engine:
+                self.open_training()
         return 0
 
     def do_shutdown(self):
-        if self.engine:
-            self.engine.stop()
+        if self.training:
+            self.training.close()
+        self.stop_engine()
         Adw.Application.do_shutdown(self)
 
     def show_status(self, status):
@@ -117,6 +144,9 @@ class ChutkiApp(Adw.Application):
             lambda: setattr(self.cfg, "sensitivity", round(s.get_value(), 2))))
         sensitivity.add_suffix(scale)
         more.add(sensitivity)
+        train = Gtk.Button(label="Train again", margin_top=12, halign=Gtk.Align.CENTER)
+        train.connect("clicked", lambda _: self.open_training())
+        more.add(train)
         quit_button = Gtk.Button(label="Quit Chutki", margin_top=12, halign=Gtk.Align.CENTER)
         quit_button.connect("clicked", lambda _: self.quit())
         more.add(quit_button)
