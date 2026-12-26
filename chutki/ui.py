@@ -151,6 +151,11 @@ class ChutkiApp(Adw.Application):
             lambda: setattr(self.cfg, "enabled", row.get_active())))
         general.add(listening)
         self.listening_row = listening
+        icon = Adw.SwitchRow(title="Hide system mic icon", active=self.cfg.hide_mic_icon,
+                             subtitle="GNOME only. The tray icon still shows listening")
+        icon.connect("notify::active", lambda row, _: self.change(
+            lambda: setattr(self.cfg, "hide_mic_icon", row.get_active())))
+        general.add(icon)
         self.heard_row = Adw.ActionRow(title="Last heard", subtitle=self.status)
         general.add(self.heard_row)
         login = Adw.SwitchRow(title="Start at login", active=self.cfg.start_at_login)

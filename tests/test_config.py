@@ -29,3 +29,9 @@ def test_round_trip(tmp_path):
     c.actions["snap"] = "org.gnome.Calculator.desktop"
     save(c, tmp_path / "a" / "c.json")
     assert load(tmp_path / "a" / "c.json") == c
+
+
+def test_mic_icon_is_shown_unless_chosen_otherwise(tmp_path):
+    assert Config().hide_mic_icon is False
+    save(Config(hide_mic_icon=True), tmp_path / "c.json")
+    assert load(tmp_path / "c.json").hide_mic_icon is True

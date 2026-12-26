@@ -12,6 +12,7 @@ class Config:
     enabled: bool = True
     sensitivity: float = 0.5
     start_at_login: bool = False
+    hide_mic_icon: bool = False
     actions: dict = field(default_factory=lambda: dict.fromkeys(TRIGGERS))
 
 
@@ -24,7 +25,7 @@ def load(path=PATH):
         return cfg
     if not isinstance(data, dict):
         return cfg
-    for name in ("enabled", "start_at_login"):
+    for name in ("enabled", "start_at_login", "hide_mic_icon"):
         if isinstance(data.get(name), bool):
             setattr(cfg, name, data[name])
     level = data.get("sensitivity")

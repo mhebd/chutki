@@ -104,6 +104,7 @@ To avoid opening apps by accident, these do **nothing**:
 | Setting | What it does |
 |---|---|
 | Listening | Turns the microphone off and on |
+| Hide system mic icon | Hides GNOME's microphone icon for Chutki. Off by default |
 | Last heard | Shows the last command heard, or the microphone state |
 | Start at login | Starts Chutki quietly when you log in |
 | Sensitivity | Higher accepts sounds that are less like your training |
@@ -145,6 +146,10 @@ To see what Chutki hears, run it from source, train it, and use
 - Audio is processed only on your computer.
 - Audio is never saved or sent anywhere.
 - Training stores only numbers describing each sound, not recordings.
+- **Hide system mic icon** labels Chutki's recording as the PulseAudio volume
+  control, which GNOME leaves out of its microphone icon. While it is on, only
+  Chutki's tray icon shows that it is listening. Other apps that record still
+  show the system icon. A GNOME update could stop this working.
 
 | File | Contents |
 |---|---|

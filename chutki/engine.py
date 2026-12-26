@@ -52,12 +52,14 @@ class Engine:
     def _listen(self):
         """Listen until stopped or switched off; closing releases the microphone."""
         detector, sequencer, fed = OnsetDetector(), Sequencer(), 0
-        source = self._frames()
+        hidden = self._config().hide_mic_icon
+        source = self._frames(hide_icon=hidden)
         try:
             for frame in source:
                 cfg = self._config()
-                if self._stop.is_set() or not cfg.enabled:
-                    return
+                if (self._stop.is_set() or not cfg.enabled
+                        or cfg.hide_mic_icon != hidden):
+                    return      # _run() reopens the recorder if still wanted
                 self._set_status("listening")
                 for event in detector.feed(frame):
                     if isinstance(event, Segment):

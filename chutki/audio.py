@@ -11,16 +11,21 @@ FRAME = 160
 PAREC = ["parec", "--raw", "--rate=16000", "--channels=1", "--format=s16le",
          "--latency-msec=20"]
 STALL = 1.0  # seconds without audio before the recorder counts as dead
+# GNOME shows no mic icon for recorders with this id (volume tools showing a level).
+# Borrowing it is how the "Hide system mic icon" setting works.
+NO_ICON = "application.id=org.PulseAudio.pavucontrol"
 
 
 class MicError(Exception):
     pass
 
 
-def frames(cmd=PAREC, stall_s=STALL):
+def frames(cmd=PAREC, stall_s=STALL, hide_icon=False):
     """Yield float32 frames in [-1, 1] until the recorder fails or ends."""
+    env = {**os.environ, "PULSE_PROP": NO_ICON} if hide_icon else None
     try:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                env=env)
     except OSError as e:
         raise MicError(str(e)) from e
     try:

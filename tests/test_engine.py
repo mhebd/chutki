@@ -12,7 +12,7 @@ class AlwaysSnap:
         return "snap"
 
 
-def one_sound():
+def one_sound(**_):
     x = np.zeros(32000, np.float32)
     x[8000:8160] = 0.6 * np.random.default_rng(0).uniform(-1, 1, 160)
     for i in range(0, len(x), 160):
@@ -56,7 +56,7 @@ def test_disabled_launches_nothing():
 def test_mic_error_reports_status_and_retries():
     tries = []
 
-    def flaky():
+    def flaky(**_):
         tries.append(1)
         if len(tries) == 1:
             raise MicError("unplugged")
@@ -87,3 +87,21 @@ def test_unexpected_error_is_shown_and_listening_goes_on():
     engine.stop()
     assert statuses[:3] == ["listening", "Listening failed", "listening"]
     assert launched == ["calc.desktop"]
+
+
+def test_changing_the_icon_setting_reopens_the_recorder():
+    cfg, opened = configured(), []
+
+    def recorder(hide_icon):
+        opened.append(hide_icon)
+        while True:
+            time.sleep(0.001)
+            yield np.zeros(160, np.float32)
+
+    def until(launched, heard, statuses):
+        if statuses:
+            cfg.hide_mic_icon = True
+        return len(opened) == 2
+
+    run(cfg, recorder, until)
+    assert opened == [False, True]
