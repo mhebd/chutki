@@ -15,6 +15,8 @@ install -m 644 run.py "$stage/usr/lib/chutki/"
 install -D -m 644 data/io.github.chutki.svg \
   "$stage/usr/share/icons/hicolor/scalable/apps/io.github.chutki.svg"
 
+install -D -m 644 LICENSE "$stage/usr/share/doc/chutki/copyright"
+
 cat > "$stage/usr/bin/chutki" <<'END'
 #!/bin/sh
 exec /usr/bin/python3 -B /usr/lib/chutki/run.py "$@"

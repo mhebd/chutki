@@ -26,6 +26,7 @@ what *your* snaps and claps sound like, and opens the app you chose for each one
 - [Privacy](#privacy)
 - [Update and uninstall](#update-and-uninstall)
 - [For developers](#for-developers)
+- [Contributing and licence](#contributing-and-licence)
 
 ## Requirements
 
@@ -217,3 +218,11 @@ microphone → detector → classifier → sequencer → open app
 | `chutki/apps.py`, `config.py`, `autostart.py` | apps, settings, login entry |
 | `scripts/` | setup, install, package build and test tools |
 | `docs/superpowers/` | design notes and build plans |
+
+## Contributing and licence
+
+Bug reports and pull requests are welcome on
+[GitHub](https://github.com/mhebd/chutki). Please run `.venv/bin/pytest` before
+sending a change.
+
+Chutki is open source under the [MIT License](LICENSE).

@@ -45,3 +45,8 @@ def test_installed_code_imports_on_its_own(package):
     sh(sys.executable, "-c",
        f"import sys; sys.path.insert(0, {str(lib)!r}); import chutki.ui; "
        f"assert chutki.ui.__file__.startswith({str(lib)!r})", cwd="/")
+
+
+def test_ships_the_licence(package):
+    text = (package[1] / "usr/share/doc/chutki/copyright").read_text()
+    assert "MIT License" in text
