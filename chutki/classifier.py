@@ -9,7 +9,9 @@ class Classifier:
     def __init__(self, path=model.PATH):
         x, labels = model.load(path)
         self._model = model.Model(x, labels)
-        # How far apart the user's own sounds are from each other.
+        # How far apart the user's own snaps and claps are from each other.
+        keep = [i for i, label in enumerate(labels) if label != "other"]
+        x, labels = x[keep], [labels[i] for i in keep]
         self._spread = float(np.percentile(
             [model.Model(np.delete(x, i, axis=0), labels[:i] + labels[i + 1:]).distance(x[i])
              for i in range(len(labels))], 95))

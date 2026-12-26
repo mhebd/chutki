@@ -28,3 +28,11 @@ def test_unfamiliar_sound_is_nothing(classifier):
 def test_without_training_it_says_so(tmp_path):
     with pytest.raises(FileNotFoundError):
         Classifier(tmp_path / "none.npz")
+
+
+def test_background_sounds_do_not_loosen_the_match(tmp_path, classifier):
+    noise = np.random.default_rng(5)
+    x = [features(burst(k, i)) for i, k in enumerate(["snap"] * 8 + ["clap"] * 8)]
+    x += [(noise.uniform(-1, 0, len(x[0]))).astype(np.float32) for _ in range(8)]
+    save(tmp_path / "n.npz", x, ["snap"] * 8 + ["clap"] * 8 + ["other"] * 8)
+    assert Classifier(tmp_path / "n.npz")._spread == pytest.approx(classifier._spread)
