@@ -27,6 +27,8 @@ Apps opening by themselves from TV, music or typing. Missing a trigger is better
 2. **Loudness and frequency rules.** Tiny, but confuses claps, snaps, door slams and key clicks.
 3. **Model trained on the user's own snaps and claps.** Best accuracy, but needs a recording step. Fallback if 1 fails the microphone test.
 
+**Update 2026-12-26:** approach 1 failed the microphone test (33 sounds read as snap, none as clap). The user chose approach 3. Only numbers describing each sound are saved (`~/.config/chutki/training.npz`), never audio.
+
 ## Decided
 Python. Settings window and background listener on this PC.
 
