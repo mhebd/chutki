@@ -9,6 +9,7 @@ from . import apps, autostart, config  # noqa: E402
 from .classifier import Classifier  # noqa: E402
 from .engine import Engine  # noqa: E402
 from .training_window import TrainingWindow  # noqa: E402
+from .tray import Tray  # noqa: E402
 
 APP_ID = "io.github.chutki"
 ROWS = (("snap", "One snap"), ("double_snap", "Two snaps"), ("clap", "One clap"),
@@ -45,6 +46,8 @@ class ChutkiApp(Adw.Application):
         self.window = None
         self.engine = None
         self.training = None
+        self.tray = None
+        self.listening_row = None
         self.status = "starting"
 
     def do_startup(self):
@@ -53,6 +56,22 @@ class ChutkiApp(Adw.Application):
         if self.cfg.start_at_login:     # point the entry at this installation
             autostart.set_enabled(True)
         self.start_engine()
+        self.tray = Tray(self.get_dbus_connection(), on_open=self.open_window,
+                         on_toggle=self.toggle_listening, on_quit=self.quit,
+                         state=lambda: (self.cfg.enabled, self.status == "listening"))
+
+    def open_window(self):
+        self.show_window()
+        if not self.engine:     # never sit silently without training
+            self.open_training()
+
+    def toggle_listening(self):
+        if self.listening_row:      # the switch saves the change itself
+            self.listening_row.set_active(not self.cfg.enabled)
+        else:
+            self.change(lambda: setattr(self.cfg, "enabled", not self.cfg.enabled))
+        if self.tray:
+            self.tray.update()
 
     def start_engine(self):
         try:
@@ -84,12 +103,15 @@ class ChutkiApp(Adw.Application):
 
     def do_command_line(self, command_line):
         if not command_line.get_options_dict().contains("background"):
-            self.show_window()
-        if not self.engine:     # never sit silently without training
+            self.open_window()
+        elif not self.engine:
             self.open_training()
         return 0
 
     def do_shutdown(self):
+        if self.tray:
+            self.tray.close()
+            self.tray = None
         if self.training:
             self.training.close()
         self.stop_engine()
@@ -99,6 +121,8 @@ class ChutkiApp(Adw.Application):
         self.status = status
         if self.window:
             self.heard_row.set_subtitle(status)
+        if self.tray:
+            self.tray.update()
         return False
 
     def show_heard(self, trigger):
@@ -126,6 +150,7 @@ class ChutkiApp(Adw.Application):
         listening.connect("notify::active", lambda row, _: self.change(
             lambda: setattr(self.cfg, "enabled", row.get_active())))
         general.add(listening)
+        self.listening_row = listening
         self.heard_row = Adw.ActionRow(title="Last heard", subtitle=self.status)
         general.add(self.heard_row)
         login = Adw.SwitchRow(title="Start at login", active=self.cfg.start_at_login)

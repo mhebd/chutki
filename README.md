@@ -86,7 +86,10 @@ not need it.
 - Leave **less than half a second** between sounds in a group.
 - Chutki waits about half a second after your last sound, then opens the app.
 - Pause about **two seconds** before the next command.
-- Closing the window **keeps Chutki listening**. Open Chutki again to see it.
+- Closing the window **keeps Chutki listening**. A **tray icon** shows that it
+  is running: a microphone while listening, a muted microphone when not. Its
+  menu has **Open Chutki**, **Listening** and **Quit Chutki**. On a desktop
+  without tray support, open Chutki again from the app menu instead.
 
 To avoid opening apps by accident, these do **nothing**:
 
@@ -210,6 +213,7 @@ microphone → detector → classifier → sequencer → open app
 | `chutki/engine.py` | background listening thread |
 | `chutki/trainer.py`, `training_window.py` | training steps and screen |
 | `chutki/ui.py` | settings window and application |
+| `chutki/tray.py` | tray icon and its menu, over D-Bus |
 | `chutki/apps.py`, `config.py`, `autostart.py` | apps, settings, login entry |
 | `scripts/` | setup, install, package build and test tools |
 | `docs/superpowers/` | design notes and build plans |
