@@ -13,6 +13,10 @@ class Model:
         self._x = np.asarray(x)
         self._labels = list(labels)
 
+    def distance(self, vector):
+        """Distance to the closest recorded sound."""
+        return float(np.linalg.norm(self._x - vector, axis=1).min())
+
     def predict(self, vector):
         distance = np.linalg.norm(self._x - vector, axis=1)
         nearest = np.argsort(distance)[:NEIGHBOURS]

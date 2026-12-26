@@ -16,16 +16,16 @@ SENSITIVITY = 0.5
 
 
 def main():
-    classifier, detector, count = Classifier(ROOT / "models"), OnsetDetector(), Counter()
+    classifier, detector, count = Classifier(), OnsetDetector(), Counter()
     print("Listening. Pause about a second between sounds. Ctrl+C when done.\n")
     try:
         for frame in frames():
             for event in detector.feed(frame):
                 if isinstance(event, Segment):
-                    snap, clap = classifier.scores(event.samples)
+                    closest, far = classifier.match(event.samples)
                     label = classifier.classify(event.samples, SENSITIVITY) or "-"
                     count[label] += 1
-                    print(f"{event.t:7.1f}s  loudness {np.abs(event.samples).max():.2f}  snap {snap:.2f}  clap {clap:.2f}  -> {label}",
+                    print(f"{event.t:7.1f}s  loudness {np.abs(event.samples).max():.2f}  closest {closest}  distance {far:.2f}  -> {label}",
                           flush=True)
     except KeyboardInterrupt:
         pass
