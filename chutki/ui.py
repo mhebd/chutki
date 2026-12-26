@@ -24,6 +24,17 @@ def selected_index(choices, app_id):
     return 0
 
 
+def action_buttons(on_train, on_quit):
+    """Train again and Quit, side by side."""
+    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12,
+                  margin_top=12, halign=Gtk.Align.CENTER)
+    for label, action in (("Train again", on_train), ("Quit Chutki", on_quit)):
+        button = Gtk.Button(label=label)
+        button.connect("clicked", lambda _, run=action: run())
+        box.append(button)
+    return box
+
+
 class ChutkiApp(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID,
@@ -120,6 +131,7 @@ class ChutkiApp(Adw.Application):
         login = Adw.SwitchRow(title="Start at login", active=self.cfg.start_at_login)
         login.connect("notify::active", self.on_login)
         general.add(login)
+        general.add(action_buttons(self.open_training, self.quit))
         page.add(general)
 
         sounds = Adw.PreferencesGroup(title="Open an app with a sound")
@@ -144,12 +156,6 @@ class ChutkiApp(Adw.Application):
             lambda: setattr(self.cfg, "sensitivity", round(s.get_value(), 2))))
         sensitivity.add_suffix(scale)
         more.add(sensitivity)
-        train = Gtk.Button(label="Train again", margin_top=12, halign=Gtk.Align.CENTER)
-        train.connect("clicked", lambda _: self.open_training())
-        more.add(train)
-        quit_button = Gtk.Button(label="Quit Chutki", margin_top=12, halign=Gtk.Align.CENTER)
-        quit_button.connect("clicked", lambda _: self.quit())
-        more.add(quit_button)
         page.add(more)
         return window
 

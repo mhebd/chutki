@@ -1,6 +1,6 @@
 import pytest
 
-from chutki.ui import NOT_TRAINED, ChutkiApp, selected_index
+from chutki.ui import NOT_TRAINED, ChutkiApp, Gtk, action_buttons, selected_index
 
 APPS = [("a.desktop", "A"), ("b.desktop", "B")]
 
@@ -39,3 +39,14 @@ def test_untrained_start_opens_training_even_in_the_background(background):
 
 def test_untrained_status_names_the_real_button():
     assert "Train again" in NOT_TRAINED
+
+
+def test_train_and_quit_share_one_line():
+    pressed = []
+    row = action_buttons(lambda: pressed.append("train"), lambda: pressed.append("quit"))
+    assert row.get_orientation() == Gtk.Orientation.HORIZONTAL
+    train, quit_button = row.get_first_child(), row.get_last_child()
+    assert [train.get_label(), quit_button.get_label()] == ["Train again", "Quit Chutki"]
+    train.emit("clicked")
+    quit_button.emit("clicked")
+    assert pressed == ["train", "quit"]

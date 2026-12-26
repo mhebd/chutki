@@ -103,7 +103,7 @@ To avoid opening apps by accident, these do **nothing**:
 | Last heard | Shows the last command heard, or the microphone state |
 | Start at login | Starts Chutki quietly when you log in |
 | Sensitivity | Higher accepts sounds that are less like your training |
-| Train again | Records your snaps and claps again |
+| Train again (top panel) | Records your snaps and claps again |
 | Quit Chutki | Stops Chutki completely |
 
 ## Troubleshooting
