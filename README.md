@@ -36,6 +36,15 @@ what *your* snaps and claps sound like, and opens the app you chose for each one
 
 ## Install
 
+> **Installed Chutki from the source code before?** Quit
+> it (**Quit Chutki**) and remove its menu entry, or it will hide the new one:
+>
+> ```bash
+> rm -f ~/.local/share/applications/io.github.chutki.desktop
+> ```
+>
+> Open the newly installed Chutki once, so **Start at login** points to it.
+
 1. Download `chutki_1.0.0_all.deb` from the
    [Releases page](https://github.com/mhebd/chutki/releases).
 2. Double-click the file and choose **Install**.
@@ -124,7 +133,7 @@ Quit Chutki and open it again.
 Make each sound clear and separate. A sound that is too quiet or too fast may
 be counted wrongly.
 
-To see what Chutki hears, run it from source and use
+To see what Chutki hears, run it from source, train it, and use
 `.venv/bin/python scripts/mic_test.py`.
 
 ## Privacy

@@ -13,7 +13,7 @@ from .training_window import TrainingWindow  # noqa: E402
 APP_ID = "io.github.chutki"
 ROWS = (("snap", "One snap"), ("double_snap", "Two snaps"), ("clap", "One clap"),
         ("double_clap", "Two claps"), ("triple_clap", "Three claps"))
-NOT_TRAINED = "Not trained yet: press Train"
+NOT_TRAINED = "Not trained yet: press Train again"
 
 
 def selected_index(choices, app_id):
@@ -74,8 +74,8 @@ class ChutkiApp(Adw.Application):
     def do_command_line(self, command_line):
         if not command_line.get_options_dict().contains("background"):
             self.show_window()
-            if not self.engine:
-                self.open_training()
+        if not self.engine:     # never sit silently without training
+            self.open_training()
         return 0
 
     def do_shutdown(self):

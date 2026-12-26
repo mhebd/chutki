@@ -53,9 +53,11 @@ class TrainingWindow(Adw.Window):
         self._ready()
 
     def _ready(self):
-        _, text, _, _ = self._session.step
+        _, text, count, _ = self._session.step
         self._page.set_title(f"Step {self._session.number} of {len(STEPS)}")
-        self._page.set_description(text + "\nPress Start, then begin.")
+        self._page.set_description(text + "\nPress Start, wait a moment, then begin."
+                                   + ("\nIf the count does not go up, try louder or closer."
+                                      if count else ""))
         self._progress.set_label("")
         self._offer("Start", self._record)
 

@@ -1,4 +1,6 @@
-from chutki.ui import selected_index
+import pytest
+
+from chutki.ui import NOT_TRAINED, ChutkiApp, selected_index
 
 APPS = [("a.desktop", "A"), ("b.desktop", "B")]
 
@@ -13,3 +15,24 @@ def test_chosen_app_is_found():
 
 def test_uninstalled_app_shows_not_selected():
     assert selected_index(APPS, "gone.desktop") == 0
+
+
+@pytest.mark.parametrize("background", [True, False])
+def test_untrained_start_opens_training_even_in_the_background(background):
+    opened = []
+
+    class CommandLine:
+        def get_options_dict(self):
+            return {"background": True} if background else {}
+
+    class App:
+        engine = None
+        show_window = staticmethod(lambda: opened.append("settings"))
+        open_training = staticmethod(lambda: opened.append("training"))
+
+    ChutkiApp.do_command_line(App(), CommandLine())
+    assert opened[-1] == "training"
+
+
+def test_untrained_status_names_the_real_button():
+    assert "Train again" in NOT_TRAINED

@@ -85,3 +85,10 @@ def test_microphone_failure_lets_the_step_be_repeated(tmp_path):
     press(w, "Try again")
     press(w, "Start")   # the clap step is next, so snaps were collected
     w.close()
+
+
+def test_first_step_says_what_to_do_if_nothing_is_counted(tmp_path):
+    w, _ = window(tmp_path, [])
+    text = w._page.get_description()
+    assert "louder or closer" in text
+    w.close()
