@@ -1,0 +1,125 @@
+"""The settings window and the background application around the listener."""
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+
+from . import apps, config  # noqa: E402
+from .classifier import Classifier  # noqa: E402
+from .engine import Engine  # noqa: E402
+
+APP_ID = "io.github.chutki"
+ROWS = (("snap", "Finger snap"), ("clap", "One clap"), ("double_clap", "Two claps"))
+NOT_TRAINED = "Not trained yet: run scripts/train.py, then restart Chutki"
+
+
+def selected_index(choices, app_id):
+    """Row number in the dropdown; 0 is "Not selected"."""
+    for i, (found, _) in enumerate(choices, 1):
+        if found == app_id:
+            return i
+    return 0
+
+
+class ChutkiApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID,
+                         flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.add_main_option("background", 0, GLib.OptionFlags.NONE,
+                             GLib.OptionArg.NONE, "Start without a window", None)
+        self.cfg = config.load()
+        self.window = None
+        self.engine = None
+        self.status = "starting"
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        self.hold()     # keep listening when the window is closed
+        try:
+            classifier = Classifier()
+        except (OSError, KeyError, ValueError):
+            self.status = NOT_TRAINED
+            return
+        self.engine = Engine(classifier, lambda: self.cfg,
+                             on_heard=lambda t: GLib.idle_add(self.show_heard, t),
+                             on_status=lambda s: GLib.idle_add(self.show_status, s))
+        self.engine.start()
+
+    def do_command_line(self, command_line):
+        if not command_line.get_options_dict().contains("background"):
+            self.show_window()
+        return 0
+
+    def do_shutdown(self):
+        if self.engine:
+            self.engine.stop()
+        Adw.Application.do_shutdown(self)
+
+    def show_status(self, status):
+        self.status = status
+        if self.window:
+            self.heard_row.set_subtitle(status)
+        return False
+
+    def show_heard(self, trigger):
+        if self.window:
+            self.heard_row.set_subtitle(dict(ROWS)[trigger])
+        return False
+
+    def change(self, apply):
+        apply()
+        config.save(self.cfg)
+
+    def show_window(self):
+        if not self.window:
+            self.window = self.build_window()
+        self.window.present()
+
+    def build_window(self):
+        window = Adw.PreferencesWindow(application=self, title="Chutki",
+                                       hide_on_close=True, search_enabled=False)
+        page = Adw.PreferencesPage()
+        window.add(page)
+
+        general = Adw.PreferencesGroup()
+        listening = Adw.SwitchRow(title="Listening", active=self.cfg.enabled)
+        listening.connect("notify::active", lambda row, _: self.change(
+            lambda: setattr(self.cfg, "enabled", row.get_active())))
+        general.add(listening)
+        self.heard_row = Adw.ActionRow(title="Last heard", subtitle=self.status)
+        general.add(self.heard_row)
+        page.add(general)
+
+        sounds = Adw.PreferencesGroup(title="Open an app with a sound")
+        choices = apps.installed()
+        names = ["Not selected"] + [name for _, name in choices]
+        for trigger, title in ROWS:
+            row = Adw.ComboRow(
+                title=title, model=Gtk.StringList.new(names), enable_search=True,
+                expression=Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
+            row.set_selected(selected_index(choices, self.cfg.actions[trigger]))
+            row.connect("notify::selected", self.on_choice, trigger, choices)
+            sounds.add(row)
+        page.add(sounds)
+
+        more = Adw.PreferencesGroup()
+        sensitivity = Adw.ActionRow(title="Sensitivity",
+                                    subtitle="Higher accepts less exact sounds")
+        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 0.05)
+        scale.set_value(self.cfg.sensitivity)
+        scale.set_size_request(200, -1)
+        scale.connect("value-changed", lambda s: self.change(
+            lambda: setattr(self.cfg, "sensitivity", round(s.get_value(), 2))))
+        sensitivity.add_suffix(scale)
+        more.add(sensitivity)
+        quit_button = Gtk.Button(label="Quit Chutki", margin_top=12, halign=Gtk.Align.CENTER)
+        quit_button.connect("clicked", lambda _: self.quit())
+        more.add(quit_button)
+        page.add(more)
+        return window
+
+    def on_choice(self, row, _, trigger, choices):
+        i = row.get_selected()
+        app_id = choices[i - 1][0] if i else None
+        self.change(lambda: self.cfg.actions.__setitem__(trigger, app_id))
