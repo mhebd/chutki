@@ -46,7 +46,7 @@ what *your* snaps and claps sound like, and opens the app you chose for each one
 >
 > Open the newly installed Chutki once, so **Start at login** points to it.
 
-1. Download `chutki_1.0.0_all.deb` from the
+1. Download `chutki_1.1.0_all.deb` from the
    [Releases page](https://github.com/mhebd/chutki/releases).
 2. Double-click the file and choose **Install**.
 3. Open **Chutki** from your app menu.
@@ -55,7 +55,7 @@ If double-clicking does not install it, open a terminal and run:
 
 ```bash
 cd ~/Downloads
-sudo apt install ./chutki_1.0.0_all.deb
+sudo apt install ./chutki_1.1.0_all.deb
 ```
 
 The installer also installs what Chutki needs: Python's GTK bindings,
