@@ -1,11 +1,14 @@
-"""Turn labelled sounds into triggers: snap, clap or double_clap."""
+"""Turn labelled sounds into triggers: one or two snaps, or one to three claps."""
 
 GAP = 0.5       # sounds closer than this belong together
 COOLDOWN = 2.0  # quiet time after a trigger
 QUIET = 1.0     # silence needed before a new group, so applause is ignored
 EPS = 1e-6
 
-TRIGGERS = {("snap",): "snap", ("clap",): "clap", ("clap", "clap"): "double_clap"}
+# A group that is not listed here, including one with an unrecognised sound
+# (label None), opens nothing: better than opening the wrong app.
+TRIGGERS = {("snap",): "snap", ("snap", "snap"): "double_snap", ("clap",): "clap",
+            ("clap", "clap"): "double_clap", ("clap", "clap", "clap"): "triple_clap"}
 
 
 class Sequencer:
@@ -36,9 +39,9 @@ class Sequencer:
         if now + EPS < max(group) + GAP or ... in group.values():
             return None
         self._groups.pop(0)
-        if len(group) > 2 or min(group) in self._noisy:
+        if min(group) in self._noisy:
             return None
-        trigger = TRIGGERS.get(tuple(x for x in group.values() if x))
+        trigger = TRIGGERS.get(tuple(group.values()))
         if not trigger or (self._fired is not None and now - self._fired < COOLDOWN):
             return None
         self._fired = now

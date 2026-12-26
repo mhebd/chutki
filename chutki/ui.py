@@ -10,7 +10,8 @@ from .classifier import Classifier  # noqa: E402
 from .engine import Engine  # noqa: E402
 
 APP_ID = "io.github.chutki"
-ROWS = (("snap", "Finger snap"), ("clap", "One clap"), ("double_clap", "Two claps"))
+ROWS = (("snap", "One snap"), ("double_snap", "Two snaps"), ("clap", "One clap"),
+        ("double_clap", "Two claps"), ("triple_clap", "Three claps"))
 NOT_TRAINED = "Training missing or damaged: run scripts/train.py, then restart Chutki"
 
 

@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 PATH = Path.home() / ".config" / "chutki" / "config.json"
-TRIGGERS = ("snap", "clap", "double_clap")
+TRIGGERS = ("snap", "double_snap", "clap", "double_clap", "triple_clap")
 
 
 @dataclass

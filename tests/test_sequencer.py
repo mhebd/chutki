@@ -20,11 +20,16 @@ def test_snap():          assert play((1.0, "snap")) == ["snap"]
 def test_one_clap():      assert play((1.0, "clap")) == ["clap"]
 def test_double_clap():   assert play((1.0, "clap"), (1.3, "clap")) == ["double_clap"]
 def test_late_second():   assert play((1.0, "clap"), (3.5, "clap")) == ["clap", "clap"]
-def test_three_claps():   assert play((1.0, "clap"), (1.3, "clap"), (1.6, "clap")) == []
+def test_three_claps():   assert play((1.0, "clap"), (1.3, "clap"), (1.6, "clap")) == ["triple_clap"]
+def test_double_snap():   assert play((1.0, "snap"), (1.3, "snap")) == ["double_snap"]
+def test_three_snaps():   assert play((1.0, "snap"), (1.3, "snap"), (1.6, "snap")) == []
+def test_four_claps():    assert play(*[(1 + i * 0.3, "clap") for i in range(4)]) == []
+def test_missed_third_clap_is_nothing():
+    assert play((1.0, "clap"), (1.3, "clap"), (1.6, None)) == []
 def test_applause():      assert play(*[(1 + i * 0.2, "clap") for i in range(12)]) == []
 def test_noise():         assert play((1.0, None)) == []
 def test_cooldown():      assert play((1.0, "snap"), (1.8, "snap")) == ["snap"]
-def test_echo_is_ignored():   assert play((1.0, "clap"), (1.2, None)) == ["clap"]
+def test_unknown_sound_spoils_the_group():   assert play((1.0, "clap"), (1.2, None)) == []
 def test_mixed_is_nothing():  assert play((1.0, "clap"), (1.3, "snap")) == []
 
 
@@ -34,6 +39,6 @@ def test_uneven_applause_opens_at_most_once():
 
 
 def test_clapping_after_a_burst_needs_quiet_first():
-    burst = [(1.0, "clap"), (1.2, "clap"), (1.4, "clap")]
-    assert play(*burst, (2.1, "clap")) == []
-    assert play(*burst, (3.0, "clap")) == ["clap"]
+    burst = [(1.0 + i * 0.2, "clap") for i in range(4)]
+    assert play(*burst, (2.3, "clap")) == []
+    assert play(*burst, (3.2, "clap")) == ["clap"]

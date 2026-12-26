@@ -19,7 +19,8 @@ def test_partly_filled_file_keeps_what_is_there(tmp_path):
     p = tmp_path / "c.json"
     p.write_text('{"actions": {"clap": "a.desktop"}}')
     c = load(p)
-    assert c.actions == {"snap": None, "clap": "a.desktop", "double_clap": None}
+    assert c.actions == {"snap": None, "double_snap": None, "clap": "a.desktop",
+                         "double_clap": None, "triple_clap": None}
     assert c.enabled and c.sensitivity == 0.5
 
 

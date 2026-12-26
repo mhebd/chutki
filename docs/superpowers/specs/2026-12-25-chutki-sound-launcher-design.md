@@ -29,6 +29,8 @@ Apps opening by themselves from TV, music or typing. Missing a trigger is better
 
 **Update 2026-12-26:** approach 1 failed the microphone test (33 sounds read as snap, none as clap). The user chose approach 3. Only numbers describing each sound are saved (`~/.config/chutki/training.npz`), never audio.
 
+**Update 2026-12-26:** the user asked for five triggers: `snap`, `double_snap`, `clap`, `double_clap`, `triple_clap`. Larger groups open nothing, and so does a group containing an unrecognised sound.
+
 ## Decided
 Python. Settings window and background listener on this PC.
 

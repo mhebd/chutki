@@ -1,6 +1,7 @@
 # Chutki
 
-Open apps with a finger snap, one clap or two claps.
+Open apps with one or two finger snaps, or one to three claps.
+Leave less than half a second between sounds in a group.
 
 ## Set up
     sh scripts/setup.sh
