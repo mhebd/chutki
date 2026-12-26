@@ -11,7 +11,7 @@ from .engine import Engine  # noqa: E402
 
 APP_ID = "io.github.chutki"
 ROWS = (("snap", "Finger snap"), ("clap", "One clap"), ("double_clap", "Two claps"))
-NOT_TRAINED = "Not trained yet: run scripts/train.py, then restart Chutki"
+NOT_TRAINED = "Training missing or damaged: run scripts/train.py, then restart Chutki"
 
 
 def selected_index(choices, app_id):
@@ -38,7 +38,7 @@ class ChutkiApp(Adw.Application):
         self.hold()     # keep listening when the window is closed
         try:
             classifier = Classifier()
-        except (OSError, KeyError, ValueError):
+        except (OSError, ValueError):
             self.status = NOT_TRAINED
             return
         self.engine = Engine(classifier, lambda: self.cfg,

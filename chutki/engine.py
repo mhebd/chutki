@@ -1,4 +1,5 @@
 """Background thread: microphone -> detector -> classifier -> app."""
+import logging
 import threading
 
 from . import apps, audio
@@ -42,6 +43,10 @@ class Engine:
                 self._listen()
             except audio.MicError:
                 self._set_status("Microphone unavailable")
+                self._stop.wait(self._retry_s)
+            except Exception:   # never let the listener die without saying so
+                logging.exception("listening failed")
+                self._set_status("Listening failed")
                 self._stop.wait(self._retry_s)
 
     def _listen(self):

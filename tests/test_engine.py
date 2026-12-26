@@ -65,3 +65,25 @@ def test_mic_error_reports_status_and_retries():
     launched, _, statuses = run(configured(), flaky, lambda l, h, s: l)
     assert statuses == ["Microphone unavailable", "listening"]
     assert launched == ["calc.desktop"]
+
+
+def test_unexpected_error_is_shown_and_listening_goes_on():
+    class BrokenOnce(AlwaysSnap):
+        calls = 0
+
+        def classify(self, samples, sensitivity):
+            self.calls += 1
+            if self.calls == 1:
+                raise ValueError("bad data")
+            return "snap"
+
+    launched, statuses = [], []
+    engine = Engine(BrokenOnce(), lambda: configured(), lambda t: None, statuses.append,
+                    launch=launched.append, frames=one_sound, retry_s=0)
+    engine.start()
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline and not launched:
+        time.sleep(0.01)
+    engine.stop()
+    assert statuses[:3] == ["listening", "Listening failed", "listening"]
+    assert launched == ["calc.desktop"]

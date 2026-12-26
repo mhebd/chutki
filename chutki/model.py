@@ -4,6 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .features import features
+
 PATH = Path.home() / ".config" / "chutki" / "training.npz"
 NEIGHBOURS = 5
 
@@ -32,9 +34,23 @@ def leave_one_out(x, labels):
 def save(path, x, labels):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(path, x=x, labels=np.array(labels))
+    temp = path.with_suffix(".tmp")
+    with open(temp, "wb") as f:
+        np.savez(f, x=x, labels=np.array(labels))
+    temp.replace(path)
 
 
 def load(path=PATH):
-    with np.load(path) as data:
-        return data["x"], [str(s) for s in data["labels"]]
+    """Read the training file; ValueError if it cannot be used."""
+    try:
+        with np.load(path) as data:
+            x, labels = data["x"], [str(s) for s in data["labels"]]
+    except FileNotFoundError:
+        raise
+    except Exception as e:      # numpy and zipfile raise many different types
+        raise ValueError(f"unreadable training file: {e}") from e
+    size = len(features(np.zeros(15600, np.float32)))
+    if (x.ndim != 2 or x.shape != (len(labels), size) or not np.isfinite(x).all()
+            or min(labels.count("snap"), labels.count("clap")) < 2):
+        raise ValueError("training file does not fit; train again")
+    return x, labels

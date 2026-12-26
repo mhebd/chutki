@@ -26,3 +26,14 @@ def test_noise():         assert play((1.0, None)) == []
 def test_cooldown():      assert play((1.0, "snap"), (1.8, "snap")) == ["snap"]
 def test_echo_is_ignored():   assert play((1.0, "clap"), (1.2, None)) == ["clap"]
 def test_mixed_is_nothing():  assert play((1.0, "clap"), (1.3, "snap")) == []
+
+
+def test_uneven_applause_opens_at_most_once():
+    times = [1.0, 1.7, 2.4, 3.1, 3.8, 4.5, 5.2, 5.9]
+    assert len(play(*[(t, "clap") for t in times], until=8.0)) <= 1
+
+
+def test_clapping_after_a_burst_needs_quiet_first():
+    burst = [(1.0, "clap"), (1.2, "clap"), (1.4, "clap")]
+    assert play(*burst, (2.1, "clap")) == []
+    assert play(*burst, (3.0, "clap")) == ["clap"]

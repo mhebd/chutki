@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from chutki.features import features
 from chutki.model import Model, leave_one_out, load, save
@@ -47,3 +48,25 @@ def test_save_and_load(tmp_path):
     x2, labels2 = load(tmp_path / "a" / "t.npz")
     np.testing.assert_allclose(x, x2)
     assert labels2 == labels
+
+
+@pytest.mark.parametrize("damage", ["empty", "garbage", "truncated", "no sounds",
+                                    "wrong size", "missing labels"])
+def test_damaged_training_file_is_a_value_error(tmp_path, damage):
+    x, labels = training()
+    path = tmp_path / "t.npz"
+    save(path, x, labels)
+    if damage == "empty":
+        path.write_bytes(b"")
+    elif damage == "garbage":
+        path.write_bytes(b"not a training file")
+    elif damage == "truncated":
+        path.write_bytes(path.read_bytes()[:200])
+    elif damage == "no sounds":
+        save(path, x[:0], [])
+    elif damage == "wrong size":
+        save(path, x[:, :10], labels)
+    else:
+        save(path, x, labels[:3])
+    with pytest.raises(ValueError):
+        load(path)
