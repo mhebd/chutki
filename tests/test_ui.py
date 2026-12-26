@@ -23,7 +23,10 @@ def test_untrained_start_opens_training_even_in_the_background(background):
 
     class CommandLine:
         def get_options_dict(self):
-            return {"background": True} if background else {}
+            return self
+
+        def contains(self, name):
+            return background and name == "background"
 
     class App:
         engine = None
